@@ -1,0 +1,2 @@
+# Shell scripts must keep LF endings, even when cloned on Windows (they run under WSL / Git Bash)
+*.sh text eol=lf
