@@ -2,7 +2,7 @@
 
 Personal oh-my-posh setup: a prompt theme and a Claude Code status line that look the same in PowerShell, WSL, Linux and macOS, on any machine.
 
-## What is live and what is legacy
+## Files
 
 | Files | Status |
 |---|---|
@@ -11,7 +11,8 @@ Personal oh-my-posh setup: a prompt theme and a Claude Code status line that loo
 | `init.ps1` / `init.sh` | Prompt setup, one line in the shell profile |
 | `statusline.ps1` / `statusline.sh` | Claude Code `statusLine` wrappers |
 | `git-vs-main.ps1` / `git-vs-main.sh` | Set `POSH_GIT_VS_MAIN` for both themes |
-| `chameleon.omp.json`, `chameleonv2.omp.json` | Legacy themes from 2022. Not wired up anywhere; do not install them unless asked. |
+
+The old Chameleon themes were retired in November 2026; the last copies are at the `chameleon-final` tag.
 
 ## Setting up a machine
 

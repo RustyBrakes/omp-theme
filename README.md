@@ -45,7 +45,7 @@ This theme wouldn't have been possible without the hard work of creator/maintain
 
 | File | What it is |
 |---|---|
-| `chameleon.omp.json`, `chameleonv2.omp.json` | The Chameleon theme described above (2022, no longer maintained) |
+| Chameleon | Retired: it no longer renders properly on current oh-my-posh. The last copies of `chameleon.omp.json` and `chameleonv2.omp.json` are at the `chameleon-final` tag. |
 | `powerlevel10k.omp.json` | My current day-to-day prompt theme |
 | `cc-powerlevel10k.omp.json` | The same look as a [Claude Code](https://claude.com/claude-code) status line: model, effort, context window, rate limits, folder and git |
 | `init.ps1`, `init.sh` | One-line prompt setup for PowerShell and bash |
