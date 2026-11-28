@@ -105,10 +105,25 @@
           "leading_diamond": " \ue0b6",
           "trailing_diamond": "\ue0b4",
           "properties": {
-            "branch_icon": "\ue725 "
+            "branch_icon": "\ue725 ",
+            "fetch_status": true
           },
-          "template": "{{ .HEAD }} ",
+          "background_templates": [
+            "{{ if gt (add .Working.Modified .Working.Added .Working.Deleted .Working.Untracked) 8 }}p:red{{ end }}"
+          ],
+          "template": "{{ .HEAD }}{{ if gt .Working.Modified 0 }} ✎ {{ .Working.Modified }}{{ end }}{{ if gt .Working.Untracked 0 }} ◌{{ .Working.Untracked }}{{ end }}{{ if .Staging.Changed }} ●{{ .Staging.Modified }}{{ end }}{{ if not .Upstream }} 󰧠{{ else if .UpstreamGone }} 󰧠{{ end }}{{ if gt .Ahead 0 }} →{{ .Ahead }}{{ end }}{{ if gt .Behind 0 }} ←{{ .Behind }}{{ end }} ",
           "type": "git"
+        },
+        // Divergence from the default branch (origin/main): +N commits only on this branch, -N commits on main you don't have.
+        // POSH_GIT_VS_MAIN is set by set_poshcontext (~/.bashrc) / Set-PoshContext (PowerShell profile).
+        {
+          "foreground": "p:white",
+          "background": "p:windows",
+          "style": "diamond",
+          "leading_diamond": " \ue0b6",
+          "trailing_diamond": "\ue0b4",
+          "template": "{{ if .Env.POSH_GIT_VS_MAIN }}\uf126 {{ .Env.POSH_GIT_VS_MAIN }} {{ end }}",
+          "type": "text"
         },
         {
           // Battery

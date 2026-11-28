@@ -1,0 +1,150 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 2,
+  "palette": {
+    "white": "#FFFFFF",
+    "battery": "#61d6d6",
+    "prompt": "#61D6D6",
+    "windows": "#3a96dd",
+    "red": "#E74856",
+    "pink": "#ff6dc6",
+    "yellow": "#f1cc25",
+    "light-yellow": "#F9F1A5",
+    "brackets": "#767676",
+    "black": "#000000"
+  },
+  "blocks": [
+    // Line 1 — Claude session info + path + git, all on one line
+    {
+      "alignment": "left",
+      "type": "prompt",
+      "segments": [
+        // OS icon: Windows natively, the distro (Ubuntu) under WSL
+        {
+          "type": "os",
+          "style": "plain",
+          "foreground": "p:white",
+          "template": "{{ .Icon }} "
+        },
+        // Model
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:windows",
+          "template": "{{ regexReplaceAll \"^Claude \\\\s*|\\\\s+[0-9(].*$\" .Model.DisplayName \"\" }}"
+        },
+        // Reasoning effort level
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:white",
+          "template": "{{ if .Effort }} <p:brackets>·</> {{ .Effort.Level | replace \"medium\" \"med\" }}{{ end }}"
+        },
+        // Context window, 0-100 (no % sign). Excel-style green-white-red gradient; flashes "handoff" at >= 80%
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:battery",
+          "foreground_templates": [
+            "{{ if le .TokenUsagePercent 50 }}{{ printf \"#%02x%02x%02x\" (add 99 (div (mul .TokenUsagePercent 153) 50)) (add 190 (div (mul .TokenUsagePercent 62) 50)) (add 123 (div (mul .TokenUsagePercent 132) 50)) }}{{ else }}{{ printf \"#%02x%02x%02x\" (sub 252 (div (mul (sub .TokenUsagePercent 50) 4) 50)) (sub 252 (div (mul (sub .TokenUsagePercent 50) 147) 50)) (sub 255 (div (mul (sub .TokenUsagePercent 50) 148) 50)) }}{{ end }}"
+          ],
+          "template": " <p:brackets>·</> CW:{{ .TokenUsagePercent }}{{ if ge .TokenUsagePercent 80 }} <f>handoff</f>{{ end }}"
+        },
+        // 5-hour rate limit, 0-100, same gradient, then time until reset (POSH_5H_LEFT, set by ~/.claude/statusline.sh)
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:battery",
+          "foreground_templates": [
+            "{{ if le .FiveHourUsage 50 }}{{ printf \"#%02x%02x%02x\" (add 99 (div (mul .FiveHourUsage 153) 50)) (add 190 (div (mul .FiveHourUsage 62) 50)) (add 123 (div (mul .FiveHourUsage 132) 50)) }}{{ else }}{{ printf \"#%02x%02x%02x\" (sub 252 (div (mul (sub .FiveHourUsage 50) 4) 50)) (sub 252 (div (mul (sub .FiveHourUsage 50) 147) 50)) (sub 255 (div (mul (sub .FiveHourUsage 50) 148) 50)) }}{{ end }}"
+          ],
+          "template": " 5hr:{{ .FiveHourUsage }}{{ if .Env.POSH_5H_LEFT }} {{ .Env.POSH_5H_LEFT }}{{ end }}"
+        },
+        // Weekly (7-day) rate limit, 0-100, same gradient
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:battery",
+          "foreground_templates": [
+            "{{ if le .SevenDayUsage 50 }}{{ printf \"#%02x%02x%02x\" (add 99 (div (mul .SevenDayUsage 153) 50)) (add 190 (div (mul .SevenDayUsage 62) 50)) (add 123 (div (mul .SevenDayUsage 132) 50)) }}{{ else }}{{ printf \"#%02x%02x%02x\" (sub 252 (div (mul (sub .SevenDayUsage 50) 4) 50)) (sub 252 (div (mul (sub .SevenDayUsage 50) 147) 50)) (sub 255 (div (mul (sub .SevenDayUsage 50) 148) 50)) }}{{ end }}"
+          ],
+          "template": " Wk:{{ .SevenDayUsage }}"
+        },
+        // Session cost
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:light-yellow",
+          "template": " <p:brackets>·</> {{ .FormattedCost }}"
+        },
+        // Fast mode (conditional)
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:yellow",
+          "template": "{{ if .FastMode }} <p:brackets>·</> ⚡{{ end }}"
+        },
+        // Output style (conditional, non-default only)
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:white",
+          "template": "{{ if and .OutputStyle .OutputStyle.Name (ne .OutputStyle.Name \"default\") }} <p:brackets>·</> style:{{ .OutputStyle.Name }}{{ end }}"
+        },
+        // Active subagent (conditional)
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:battery",
+          "template": "{{ if and .Agent .Agent.Name }} <p:brackets>·</> 󰚩 {{ .Agent.Name }}{{ end }}"
+        },
+        // Worktree (conditional)
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:yellow",
+          "template": "{{ if and .Worktree .Worktree.Name }} <p:brackets>·</> 󰘬 {{ .Worktree.Name }}/{{ .Worktree.Branch }}{{ end }}"
+        },
+        // Path (parent) — dot prepended when not at ~
+        {
+          "properties": {
+            "folder_icon": "..",
+            "max_depth": 2,
+            "style": "agnoster_short"
+          },
+          "foreground":"p:grey",
+          "template": "{{if eq .PWD \"~\"}}{{else}} <p:brackets>·</> {{ trimSuffix .Folder .Path}}{{ end }}",
+          "type": "path"
+        },
+        // Path (current folder) — dot prepended only when at ~ (parent absorbed it otherwise)
+        {
+          "type": "path",
+          "foreground": "p:windows",
+          "template": "{{if eq .PWD \"~\"}} <p:brackets>·</> ~{{else}}{{ .Folder }}{{ end }}"
+        },
+        // Git — plain style, dot lives in the template so it only renders inside a repo. Goes red when many files are dirty.
+        {
+          "foreground": "p:yellow",
+          "style": "plain",
+          "properties": {
+            "branch_icon": "",
+            "fetch_status": true
+          },
+          "foreground_templates": [
+            "{{ if gt (add .Working.Modified .Working.Added .Working.Deleted .Working.Untracked) 8 }}p:red{{ end }}"
+          ],
+          "template": " <p:brackets>·</> {{ .HEAD }}{{ if gt .Working.Modified 0 }} ✎ {{ .Working.Modified }}{{ end }}{{ if gt .Working.Untracked 0 }} ◌{{ .Working.Untracked }}{{ end }}{{ if .Staging.Changed }} ●{{ .Staging.Modified }}{{ end }}{{ if not .Upstream }} 󰧠{{ else if .UpstreamGone }} 󰧠{{ end }}{{ if gt .Ahead 0 }} →{{ .Ahead }}{{ end }}{{ if gt .Behind 0 }} ←{{ .Behind }}{{ end }}",
+          "type": "git"
+        },
+        // Divergence from the default branch (origin/main): +N commits only on this branch, -N commits on main you don't have.
+        // POSH_GIT_VS_MAIN is set by ~/.claude/statusline.sh via git-vs-main.sh
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "p:windows",
+          "template": "{{ if .Env.POSH_GIT_VS_MAIN }} <p:brackets>·</> \uf126 {{ .Env.POSH_GIT_VS_MAIN }}{{ end }}"
+        }
+      ]
+    }
+  ]
+}
