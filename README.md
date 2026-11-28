@@ -45,7 +45,7 @@ This theme wouldn't have been possible without the hard work of creator/maintain
 
 | File | What it is |
 |---|---|
-| `chameleon.omp.json`, `chameleonv2.omp.json` | The Chameleon theme described above |
+| `chameleon.omp.json`, `chameleonv2.omp.json` | The Chameleon theme described above (2022, no longer maintained) |
 | `powerlevel10k.omp.json` | My current day-to-day prompt theme |
 | `cc-powerlevel10k.omp.json` | The same look as a [Claude Code](https://claude.com/claude-code) status line: model, effort, context window, rate limits, folder and git |
 | `init.ps1`, `init.sh` | One-line prompt setup for PowerShell and bash |
@@ -56,7 +56,11 @@ Every script comes as a PowerShell and a bash twin that do the same job, and eac
 
 ## Setup on a new machine
 
-You need a recent oh-my-posh (one with the `claude` segment; tested on 31.4.0) and a Nerd Font in your terminal. The bash status line also needs `jq`; the PowerShell one needs PowerShell 7+.
+You need a recent oh-my-posh (one with the `claude` segment; tested on 31.4.0). The bash status line also needs `jq`; the PowerShell one needs PowerShell 7+.
+
+**Use a Nerd Font.** The themes rely on Nerd Font v3 icons and show empty boxes without one. Run `oh-my-posh font install`, pick a font, then set your terminal to use it (installing alone isn't enough). I use Recursive ("RecMonoSmCasual Nerd Font Mono").
+
+Using Claude Code? Open it in the clone and ask it to set up oh-my-posh; `CLAUDE.md` has the full runbook.
 
 Clone the repo somewhere, e.g. `C:\dev\oh-my-posh` or `~/omp-theme`. On Windows with WSL, one clone on the Windows side serves both (WSL sees it under `/mnt/c/...`).
 

@@ -115,7 +115,7 @@
           "type": "git"
         },
         // Divergence from the default branch (origin/main): +N commits only on this branch, -N commits on main you don't have.
-        // POSH_GIT_VS_MAIN is set by set_poshcontext (~/.bashrc) / Set-PoshContext (PowerShell profile).
+        // POSH_GIT_VS_MAIN is set by set_poshcontext (git-vs-main.sh) / Set-PoshContext (git-vs-main.ps1), loaded by init.sh / init.ps1
         {
           "foreground": "p:white",
           "background": "p:windows",
