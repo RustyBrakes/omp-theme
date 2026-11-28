@@ -48,41 +48,60 @@ This theme wouldn't have been possible without the hard work of creator/maintain
 | `chameleon.omp.json`, `chameleonv2.omp.json` | The Chameleon theme described above |
 | `powerlevel10k.omp.json` | My current day-to-day prompt theme |
 | `cc-powerlevel10k.omp.json` | The same look as a [Claude Code](https://claude.com/claude-code) status line: model, effort, context window, rate limits, folder and git |
-| `statusline.sh` | Wrapper Claude Code runs to render the status line |
-| `git-vs-main.sh` | Bash helper that sets `POSH_GIT_VS_MAIN` (how far the branch has diverged from `origin/main`) |
+| `init.ps1`, `init.sh` | One-line prompt setup for PowerShell and bash |
+| `statusline.ps1`, `statusline.sh` | Wrappers Claude Code runs to render the status line |
+| `git-vs-main.ps1`, `git-vs-main.sh` | Helpers that set `POSH_GIT_VS_MAIN` (how far the branch has diverged from `origin/main`) |
 
-## Claude Code status line setup
+Every script comes as a PowerShell and a bash twin that do the same job, and each finds the theme files relative to itself. So the same clone gives the same prompt and status line in PowerShell, WSL, Linux and macOS, and each config file below needs the repo path exactly once.
 
-You need a recent oh-my-posh (one with the `claude` segment; tested on 31.4.0), and `jq` for the wrapper.
+## Setup on a new machine
 
-1. Clone this repo somewhere, e.g. `~/omp-theme`.
-2. Add this to `~/.claude/settings.json`, adjusting the path:
+You need a recent oh-my-posh (one with the `claude` segment; tested on 31.4.0) and a Nerd Font in your terminal. The bash status line also needs `jq`; the PowerShell one needs PowerShell 7+.
 
-   ```json
-   "statusLine": {
-     "type": "command",
-     "command": "~/omp-theme/statusline.sh",
-     "padding": 0
-   }
-   ```
+Clone the repo somewhere, e.g. `C:\dev\oh-my-posh` or `~/omp-theme`. On Windows with WSL, one clone on the Windows side serves both (WSL sees it under `/mnt/c/...`).
 
-`statusline.sh` finds the theme relative to itself, so the clone can live anywhere. It needs bash (macOS, Linux, WSL).
+### Prompt
 
-On Windows without bash, call oh-my-posh directly instead. You get everything except the time-until-reset countdown and the branch-vs-main marker, which the wrapper supplies:
+PowerShell, in `$PROFILE`:
+
+```powershell
+. C:\dev\oh-my-posh\init.ps1
+```
+
+bash, in `~/.bashrc`:
+
+```bash
+source ~/omp-theme/init.sh
+```
+
+### Claude Code status line
+
+In `~/.claude/settings.json`. Windows and WSL each have their own copy of this file.
+
+PowerShell (Windows):
 
 ```json
 "statusLine": {
   "type": "command",
-  "command": "oh-my-posh claude --config C:/path/to/omp-theme/cc-powerlevel10k.omp.json",
+  "command": "pwsh -NoProfile -File C:/dev/oh-my-posh/statusline.ps1",
   "padding": 0
 }
 ```
 
-To use `powerlevel10k.omp.json` as a bash prompt with the branch-vs-main marker, source the helper *after* the oh-my-posh init line:
+bash (WSL, Linux, macOS):
 
-```bash
-eval "$(oh-my-posh init bash --config ~/omp-theme/powerlevel10k.omp.json)"
-source ~/omp-theme/git-vs-main.sh
+```json
+"statusLine": {
+  "type": "command",
+  "command": "bash ~/omp-theme/statusline.sh",
+  "padding": 0
+}
+```
+
+The PowerShell wrapper takes roughly 0.7s per refresh, most of it PowerShell start-up. If that feels laggy, call oh-my-posh directly (about 0.1s). You lose only the time-until-reset countdown and the branch-vs-main marker:
+
+```json
+"command": "oh-my-posh claude --config C:/dev/oh-my-posh/cc-powerlevel10k.omp.json"
 ```
 
 ### To Do:

@@ -50,7 +50,7 @@
           ],
           "template": " <p:brackets>·</> CW:{{ .TokenUsagePercent }}{{ if ge .TokenUsagePercent 80 }} <f>handoff</f>{{ end }}"
         },
-        // 5-hour rate limit, 0-100, same gradient, then time until reset (POSH_5H_LEFT, set by ~/.claude/statusline.sh)
+        // 5-hour rate limit, 0-100, same gradient, then time until reset (POSH_5H_LEFT, set by statusline.sh / statusline.ps1)
         {
           "type": "claude",
           "style": "plain",
@@ -137,7 +137,7 @@
           "type": "git"
         },
         // Divergence from the default branch (origin/main): +N commits only on this branch, -N commits on main you don't have.
-        // POSH_GIT_VS_MAIN is set by ~/.claude/statusline.sh via git-vs-main.sh
+        // POSH_GIT_VS_MAIN is set by statusline.sh / statusline.ps1 via git-vs-main.sh / git-vs-main.ps1
         {
           "type": "text",
           "style": "plain",
