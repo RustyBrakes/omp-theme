@@ -41,5 +41,49 @@ This theme wouldn't have been possible without the hard work of creator/maintain
 **N.B.** I had originally chosen the OS colours to be as close to the official hexadecimal values as I could find, but sadly many were just too dark to read. I have tried to boost the brightness while keeping the correct hues.
 
 
+## What else is in this repo
+
+| File | What it is |
+|---|---|
+| `chameleon.omp.json`, `chameleonv2.omp.json` | The Chameleon theme described above |
+| `powerlevel10k.omp.json` | My current day-to-day prompt theme |
+| `cc-powerlevel10k.omp.json` | The same look as a [Claude Code](https://claude.com/claude-code) status line: model, effort, context window, rate limits, folder and git |
+| `statusline.sh` | Wrapper Claude Code runs to render the status line |
+| `git-vs-main.sh` | Bash helper that sets `POSH_GIT_VS_MAIN` (how far the branch has diverged from `origin/main`) |
+
+## Claude Code status line setup
+
+You need a recent oh-my-posh (one with the `claude` segment; tested on 31.4.0), and `jq` for the wrapper.
+
+1. Clone this repo somewhere, e.g. `~/omp-theme`.
+2. Add this to `~/.claude/settings.json`, adjusting the path:
+
+   ```json
+   "statusLine": {
+     "type": "command",
+     "command": "~/omp-theme/statusline.sh",
+     "padding": 0
+   }
+   ```
+
+`statusline.sh` finds the theme relative to itself, so the clone can live anywhere. It needs bash (macOS, Linux, WSL).
+
+On Windows without bash, call oh-my-posh directly instead. You get everything except the time-until-reset countdown and the branch-vs-main marker, which the wrapper supplies:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "oh-my-posh claude --config C:/path/to/omp-theme/cc-powerlevel10k.omp.json",
+  "padding": 0
+}
+```
+
+To use `powerlevel10k.omp.json` as a bash prompt with the branch-vs-main marker, source the helper *after* the oh-my-posh init line:
+
+```bash
+eval "$(oh-my-posh init bash --config ~/omp-theme/powerlevel10k.omp.json)"
+source ~/omp-theme/git-vs-main.sh
+```
+
 ### To Do:
 - [ ] Waiting on a standardized template which will allow more detailed battery iconography
