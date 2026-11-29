@@ -37,6 +37,7 @@ Clone the repo, then add one line per shell for the prompt:
 ```
 . C:\dev\oh-my-posh\init.ps1      # PowerShell, in $PROFILE
 source ~/omp-theme/init.sh       # bash, in ~/.bashrc
+source ~/omp-theme/init.zsh      # zsh (macOS default), in ~/.zshrc
 ```
 
 And for the status line, add this to `~/.claude/settings.json`:
@@ -49,7 +50,7 @@ And for the status line, add this to `~/.claude/settings.json`:
 }
 ```
 
-On bash (WSL, Linux, macOS) the command is `bash ~/omp-theme/statusline.sh`.
+On bash or zsh (WSL, Linux, macOS) the command is `bash ~/omp-theme/statusline.sh`.
 
 ## Back story
 

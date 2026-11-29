@@ -8,7 +8,7 @@ Personal oh-my-posh setup: a prompt theme and a Claude Code status line that loo
 |---|---|
 | `powerlevel10k.omp.json` | Live prompt theme |
 | `cc-powerlevel10k.omp.json` | Live Claude Code status line theme |
-| `init.ps1` / `init.sh` | Prompt setup, one line in the shell profile |
+| `init.ps1` / `init.sh` / `init.zsh` | Prompt setup, one line in the shell profile |
 | `statusline.ps1` / `statusline.sh` | Claude Code `statusLine` wrappers |
 | `git-vs-main.ps1` / `git-vs-main.sh` | Set `POSH_GIT_VS_MAIN` for both themes |
 
@@ -30,9 +30,10 @@ When asked to set this up, work through these steps for each environment present
 4. **Prompt.** Add one line to the shell profile, pointing at this clone. Replace any existing `oh-my-posh init` line rather than adding a second one.
    - PowerShell (`$PROFILE`): `. C:\path\to\repo\init.ps1`
    - bash (`~/.bashrc`): `source /path/to/repo/init.sh`
+   - zsh (`~/.zshrc`, the macOS default): `source /path/to/repo/init.zsh`. If Powerlevel10k (the zsh theme) is set up, remove its instant-prompt block and `source .../powerlevel10k.zsh-theme` / `~/.p10k.zsh` lines too, or the two prompts fight.
 5. **Claude Code status line.** Merge this key into `~/.claude/settings.json`; never overwrite the rest of the file.
    - Windows: `"statusLine": { "type": "command", "command": "pwsh -NoProfile -File C:/path/to/repo/statusline.ps1", "padding": 0 }`
-   - bash: `"statusLine": { "type": "command", "command": "bash /path/to/repo/statusline.sh", "padding": 0 }`
+   - bash, zsh and macOS: `"statusLine": { "type": "command", "command": "bash /path/to/repo/statusline.sh", "padding": 0 }`. On macOS the system bash (3.2) and `/usr/bin/jq` are enough.
 6. **Verify**, then tell the user to open a new shell and restart Claude Code.
    - Prompt: start a fresh shell and check `POSH_CONFIG` (PowerShell: `$env:POSH_CONFIG`) points at `powerlevel10k.omp.json`.
    - Status line: pipe sample input through the wrapper and check it prints a line containing `5hr:30` followed by a countdown.
@@ -45,14 +46,13 @@ On Windows with WSL, use one clone on the Windows side for both (WSL reaches it 
 
 ## Known gaps
 
-- **zsh** (the macOS default) has no init script yet: `init.sh` relies on `BASH_SOURCE`. Add an `init.zsh` twin if needed; `statusline.sh` already works there because it runs under bash.
 - **The PowerShell status line is slow**, about 0.7s per refresh against 0.1s for calling `oh-my-posh claude` directly, because of PowerShell start-up. The README has the direct command as a fallback.
 
 ## Changing things
 
-- The `.ps1` and `.sh` files are twins. Change both, and keep behaviour identical.
+- The `.ps1`, `.sh` and `.zsh` files are twins. Change them together, and keep behaviour identical. `init.zsh` reuses `git-vs-main.sh`, so keep that file valid in both bash and zsh.
 - The two live themes share a palette and the git segment template. Keep them in step.
-- `.sh` files must stay LF (`.gitattributes` enforces it). Theme files are JSON with comments.
+- `.sh` and `.zsh` files must stay LF (`.gitattributes` enforces it). Theme files are JSON with comments.
 - `resets_at` in the status line input is a Unix epoch number. oh-my-posh drops its `claude` segments if it is a string.
 - Test before committing: render the prompt in a fresh shell, and run the status line sample above through both wrappers.
 - This is a public repo. Keep machine names, work details and personal paths out of it. Commits use the personal email set in this clone's git config.
