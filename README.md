@@ -18,11 +18,10 @@ One [Oh-My-Posh](https://github.com/JanDeDobbeleer/oh-my-posh) prompt and a matc
 
 <img width="2193" height="208" alt="file-135ba88e5ac99710bddb7ee4fbd1cc27" src="https://github.com/user-attachments/assets/79cb8d33-d471-45fd-bce1-8fd799ea053c" />
 
-
 - Model and reasoning effort
-- Context window used, fading green to white to red, and flashing `handoff` at 80
-- 5-hour and weekly rate limits, with **time until the 5-hour limit resets**
-- Session cost, then folder, git status and drift from main, same as the prompt
+- Context window, 5-hour and weekly limits as bars: grey, yellow from 50, red from 80, when the number also shows inside the bar
+- Minutes until the 5-hour limit resets, once it reaches 80
+- Session cost in whole dollars, then folder, git status and drift from main, same as the prompt
 
 ## Setup
 

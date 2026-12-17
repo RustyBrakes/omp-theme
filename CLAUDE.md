@@ -36,10 +36,10 @@ When asked to set this up, work through these steps for each environment present
    - bash, zsh and macOS: `"statusLine": { "type": "command", "command": "bash /path/to/repo/statusline.sh", "padding": 0 }`. On macOS the system bash (3.2) and `/usr/bin/jq` are enough.
 6. **Verify**, then tell the user to open a new shell and restart Claude Code.
    - Prompt: start a fresh shell and check `POSH_CONFIG` (PowerShell: `$env:POSH_CONFIG`) points at `powerlevel10k.omp.json`.
-   - Status line: pipe sample input through the wrapper and check it prints a line containing `5hr:30` followed by a countdown.
+   - Status line: pipe sample input through the wrapper and check it prints a line with three bars, the middle one containing `93` followed by a minutes countdown such as `45m`.
 
      ```bash
-     echo '{"workspace":{"current_dir":"'"$PWD"'"},"model":{"display_name":"Claude Fable 5.2"},"rate_limits":{"five_hour":{"used_percentage":30,"resets_at":'$(( $(date +%s) + 2700 ))'}}}' | bash statusline.sh
+     echo '{"workspace":{"current_dir":"'"$PWD"'"},"model":{"display_name":"Claude Fable 5.2"},"rate_limits":{"five_hour":{"used_percentage":93,"resets_at":'$(( $(date +%s) + 2700 ))'}}}' | bash statusline.sh
      ```
 
 On Windows with WSL, use one clone on the Windows side for both (WSL reaches it under `/mnt/c/...`).

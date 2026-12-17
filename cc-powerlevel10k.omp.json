@@ -41,42 +41,42 @@
           "foreground": "p:white",
           "template": "{{ if .Effort }} <p:brackets>·</> {{ .Effort.Level | replace \"medium\" \"med\" }}{{ end }}"
         },
-        // Context window, 0-100 (no % sign). Excel-style green-white-red gradient; flashes "handoff" at >= 80%
+        // Context window: 6-cell bar with 1/8 precision on a dim track, grey < 50, yellow 50-79, red >= 80. At >= 80 the number is drawn inside the bar
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:grey",
+          "foreground_templates": [
+            "{{ $p := (.TokenUsagePercent | int) }}{{ if ge $p 80 }}p:red{{ else if ge $p 50 }}p:yellow{{ else }}p:grey{{ end }}"
+          ],
+          "template": " <p:brackets>\u00b7</> \udb82\uddd1 {{ $p := (.TokenUsagePercent | int) }}{{ $u := div (mul $p 48) 100 }}{{ $d := toString $p }}{{ $hot := ge $p 80 }}{{ range $i := until 6 }}{{ $c := sub $u (mul $i 8) }}{{ if and $hot (ge $i 1) (le $i (len $d)) }}<#1c1c1c,foreground>{{ substr (sub $i 1) $i $d }}</>{{ else if ge $c 8 }}\u2588{{ else if le $c 0 }}<#3a3a3a>\u2588</>{{ else }}<,#3a3a3a>{{ index (list \"\" \"\u258f\" \"\u258e\" \"\u258d\" \"\u258c\" \"\u258b\" \"\u258a\" \"\u2589\") $c }}</>{{ end }}{{ end }}"
+        },
+        // 5-hour rate limit (stopwatch), same bar. At >= 80 also shows minutes until reset, computed from .FiveHourResetsIn
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:grey",
+          "foreground_templates": [
+            "{{ $p := (.FiveHourUsage | int) }}{{ if ge $p 80 }}p:red{{ else if ge $p 50 }}p:yellow{{ else }}p:grey{{ end }}"
+          ],
+          "template": "  \udb81\udd1b {{ $p := (.FiveHourUsage | int) }}{{ $u := div (mul $p 48) 100 }}{{ $d := toString $p }}{{ $hot := ge $p 80 }}{{ range $i := until 6 }}{{ $c := sub $u (mul $i 8) }}{{ if and $hot (ge $i 1) (le $i (len $d)) }}<#1c1c1c,foreground>{{ substr (sub $i 1) $i $d }}</>{{ else if ge $c 8 }}\u2588{{ else if le $c 0 }}<#3a3a3a>\u2588</>{{ else }}<,#3a3a3a>{{ index (list \"\" \"\u258f\" \"\u258e\" \"\u258d\" \"\u258c\" \"\u258b\" \"\u258a\" \"\u2589\") $c }}</>{{ end }}{{ end }}{{ $s := (.FiveHourResetsIn.Seconds | int) }}{{ if and (gt $s 0) (ge (.FiveHourUsage | int) 80) }} <#aaaaaa>{{ div (add $s 59) 60 }}m</>{{ end }}"
+        },
+        // Weekly (7-day) rate limit (calendar), same bar
+        {
+          "type": "claude",
+          "style": "plain",
+          "foreground": "p:grey",
+          "foreground_templates": [
+            "{{ $p := (.SevenDayUsage | int) }}{{ if ge $p 80 }}p:red{{ else if ge $p 50 }}p:yellow{{ else }}p:grey{{ end }}"
+          ],
+          "template": "  \udb80\udced {{ $p := (.SevenDayUsage | int) }}{{ $u := div (mul $p 48) 100 }}{{ $d := toString $p }}{{ $hot := ge $p 80 }}{{ range $i := until 6 }}{{ $c := sub $u (mul $i 8) }}{{ if and $hot (ge $i 1) (le $i (len $d)) }}<#1c1c1c,foreground>{{ substr (sub $i 1) $i $d }}</>{{ else if ge $c 8 }}\u2588{{ else if le $c 0 }}<#3a3a3a>\u2588</>{{ else }}<,#3a3a3a>{{ index (list \"\" \"\u258f\" \"\u258e\" \"\u258d\" \"\u258c\" \"\u258b\" \"\u258a\" \"\u2589\") $c }}</>{{ end }}{{ end }}"
+        },
+        // Session cost, whole dollars (FormattedCost switches to 4dp under $0.01)
         {
           "type": "claude",
           "style": "plain",
           "foreground": "p:battery",
-          "foreground_templates": [
-            "{{ if le .TokenUsagePercent 50 }}{{ printf \"#%02x%02x%02x\" (add 99 (div (mul .TokenUsagePercent 153) 50)) (add 190 (div (mul .TokenUsagePercent 62) 50)) (add 123 (div (mul .TokenUsagePercent 132) 50)) }}{{ else }}{{ printf \"#%02x%02x%02x\" (sub 252 (div (mul (sub .TokenUsagePercent 50) 4) 50)) (sub 252 (div (mul (sub .TokenUsagePercent 50) 147) 50)) (sub 255 (div (mul (sub .TokenUsagePercent 50) 148) 50)) }}{{ end }}"
-          ],
-          "template": " <p:brackets>·</> CW:{{ .TokenUsagePercent }}{{ if ge .TokenUsagePercent 80 }} <f>handoff</f>{{ end }}"
-        },
-        // 5-hour rate limit, 0-100, same gradient, then time until reset (POSH_5H_LEFT, set by statusline.sh / statusline.ps1)
-        {
-          "type": "claude",
-          "style": "plain",
-          "foreground": "p:battery",
-          "foreground_templates": [
-            "{{ if le .FiveHourUsage 50 }}{{ printf \"#%02x%02x%02x\" (add 99 (div (mul .FiveHourUsage 153) 50)) (add 190 (div (mul .FiveHourUsage 62) 50)) (add 123 (div (mul .FiveHourUsage 132) 50)) }}{{ else }}{{ printf \"#%02x%02x%02x\" (sub 252 (div (mul (sub .FiveHourUsage 50) 4) 50)) (sub 252 (div (mul (sub .FiveHourUsage 50) 147) 50)) (sub 255 (div (mul (sub .FiveHourUsage 50) 148) 50)) }}{{ end }}"
-          ],
-          "template": " 5hr:{{ .FiveHourUsage }}{{ if .Env.POSH_5H_LEFT }} {{ .Env.POSH_5H_LEFT }}{{ end }}"
-        },
-        // Weekly (7-day) rate limit, 0-100, same gradient
-        {
-          "type": "claude",
-          "style": "plain",
-          "foreground": "p:battery",
-          "foreground_templates": [
-            "{{ if le .SevenDayUsage 50 }}{{ printf \"#%02x%02x%02x\" (add 99 (div (mul .SevenDayUsage 153) 50)) (add 190 (div (mul .SevenDayUsage 62) 50)) (add 123 (div (mul .SevenDayUsage 132) 50)) }}{{ else }}{{ printf \"#%02x%02x%02x\" (sub 252 (div (mul (sub .SevenDayUsage 50) 4) 50)) (sub 252 (div (mul (sub .SevenDayUsage 50) 147) 50)) (sub 255 (div (mul (sub .SevenDayUsage 50) 148) 50)) }}{{ end }}"
-          ],
-          "template": " Wk:{{ .SevenDayUsage }}"
-        },
-        // Session cost
-        {
-          "type": "claude",
-          "style": "plain",
-          "foreground": "p:light-yellow",
-          "template": " <p:brackets>·</> {{ .FormattedCost }}"
+          "template": " <p:brackets>\u00b7</> <p:light-yellow>{{ printf \"$%.0f\" .Cost.TotalCostUSD }}</>"
         },
         // Fast mode (conditional)
         {
